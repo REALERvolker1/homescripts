@@ -44,7 +44,8 @@ hl.config({
 		-- soft cursors are janky with screenshot software, but hw cursors are janky with HDMI monitors plugged in. I just can't win
 		-- no_hardware_cursors = 1,
 		sync_gsettings_theme = true,
-		inactive_timeout = 120, -- seconds
+		--inactive_timeout = 120, -- seconds
+		inactive_timeout = 20, -- seconds? No clue, the max changed in 0.57
 		hide_on_key_press = true,
 		hide_on_touch = true,
 		hide_on_tablet = false,

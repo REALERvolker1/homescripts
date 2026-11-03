@@ -1,7 +1,6 @@
 hl.config({
 	input = {
-		kb_layout = "us",
-		kb_options = "caps:escape",
+		kb_file = os.getenv("HOME") .. "/.config/hypr/keyboard.xkb",
 		follow_mouse = 1,
 		accel_profile = "flat",
 		touchpad = {

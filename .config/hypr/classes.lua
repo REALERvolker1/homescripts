@@ -117,7 +117,16 @@ hl.window_rule({
 hl.window_rule({ match = { class = "^()$", title = "^(Picture in picture)$" }, float = true, pin = true })
 
 hl.window_rule({ match = { class = "^(firefox)$", title = "^(Bitwarden)$" }, float = true })
-hl.window_rule({ match = { class = "^(org.mozilla.firefox)$", title = "^(Bitwarden)$" }, float = true })
+-- Firefox assigns the extension title after initial window rules run.
+hl.on("window.title",
+---@param window HL.Window|nil
+function(window)
+	if window and window.class == "org.mozilla.firefox"
+		and window.title == "Extension: (Bitwarden Password Manager) - Bitwarden — Mozilla Firefox"
+		and not window.floating then
+		hl.dispatch(hl.dsp.window.float({ window = window, action = "set" }))
+	end
+end)
 -- stupid window regex won't match even when hardcoded
 hl.window_rule({
 	match = { class = "^(brave-nngceckbapebfimnlniiiahkandclblb-Default)$", title = "^(Bitwarden)$" },

@@ -1,6 +1,7 @@
 -- Monitor-specific configs
 
 local enable_hdr = false
+local left_monitor_description = "Acer Technologies XB273K V6 B541013818100"
 
 local asus_fx517zm = {
 	internal = "eDP-1",
@@ -119,7 +120,7 @@ local function apply_monitor_scaling(apply_color)
 	hl.monitor({
 		output = asus_fx517zm.internal,
 		mode = "1920x1080@144",
-		position = "3840x0",
+		position = "0x0",
 		scale = 1,
 	})
 	for _, monitor in ipairs(hl.get_monitors()) do
@@ -144,7 +145,7 @@ local function apply_monitor_scaling(apply_color)
 					output = monitor.name,
 					mode = mode and string.format("%dx%d@%.3f", mode.width, mode.height, mode.refresh_rate)
 						or "highres",
-					position = "auto",
+					position = monitor.description == left_monitor_description and "auto-left" or "auto",
 					scale = wanted_scale,
 					-- Hyprland checks EDID for HDR and tests 10-bit output, falling back when unsupported.
 					cm = enable_hdr and "hdr" or "srgb",

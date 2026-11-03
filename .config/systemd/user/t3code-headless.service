@@ -3,7 +3,8 @@ Description=t3code headless server with Tailscale
 
 [Service]
 Type=simple
-ExecStart=pnpx t3@latest serve --tailscale-serve --tailscale-serve-port 49151
+Environment=ZDOTDIR=/home/vlk/.config/zsh
+ExecStart=/usr/bin/zsh -lc 'exec pnpx t3@latest serve --tailscale-serve --tailscale-serve-port 49151'
 Restart=on-failure
 RestartSec=3s
 
