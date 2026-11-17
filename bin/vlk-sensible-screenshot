@@ -104,6 +104,26 @@ _edit_stdin() {
 	# gradia
 }
 
+# Use a subshell so cursor restoration happens before the editor opens.
+_capture_region() (
+	local geometry
+	geometry="$(slurp)" || exit "$?"
+	if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE-} ]]; then
+		local invisible
+		invisible="$(hyprctl -j getoption cursor:invisible | jq -er '.bool | select(type == "boolean") | tostring')"
+		trap 'hyprctl eval "hl.config({cursor={invisible=$invisible}})" >&2' EXIT
+		trap 'exit 130' INT
+		trap 'exit 143' TERM
+		# Let slurp release its cursor before changing visibility.
+		sleep 0.3
+		# Software cursors can appear even when grim does not request them.
+		hyprctl eval 'hl.config({cursor={invisible=true}})' >&2
+		# Let the output repaint without the cursor before screencopy.
+		sleep 0.3
+	fi
+	grim -g "$geometry" -
+)
+
 # this means extra random args will make the script error out. We only care about the first
 sel="${*-}"
 
@@ -111,7 +131,7 @@ case "$sel" in
 --region)
 	_log 32 'Mode' "${sel#--}"
 	if ((is_wayland)); then
-		grim -g "$(slurp)" - | _edit_stdin
+		_capture_region | _edit_stdin
 	else
 		scrot -s -l mode=edge - | _edit_stdin
 	fi

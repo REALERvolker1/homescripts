@@ -1,2 +1,5 @@
 [Context]
-filesystems=/home/vlk/.rusherhack;xdg-data/PrismLauncher;/bruh/home/local/share/PrismLauncher;xdg-config/MangoHud:ro
+filesystems=xdg-config/MangoHud:ro;!/bruh/home/local/share/PrismLauncher;!xdg-data/PrismLauncher;/bruh/home/.local/share/PrismLauncher;/home/vlk/.rusherhack;
+
+[Environment]
+XDG_DATA_HOME=/bruh/home/.local/share

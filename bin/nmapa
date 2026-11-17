@@ -1,0 +1,11 @@
+#!/usr/bin/env zsh
+emulate -LR zsh
+set -euo pipefail
+
+local ips
+local -a addresses=()
+
+ips=$(ip addr | grep -oP 'inet\s+\K([0-9]+\.){3}[0-9]+\/[0-9]+' | grep -E '^(10|192\.168|172)\.' | grep -v '/32')
+addresses=("${(@f)ips}")
+
+nmap -Av $addresses

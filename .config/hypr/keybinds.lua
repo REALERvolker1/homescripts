@@ -1,6 +1,7 @@
 local mod = "SUPER + "
 local mods = mod .. "SHIFT + "
 local modc = mod .. "CTRL + "
+local moda = mod .. "ALT + "
 
 local resize_mult = 40
 
@@ -75,6 +76,9 @@ for i, imod in ipairs({ mod, mods, modc }) do
 		{ description = "Open browser variant " .. i }
 	)
 end
+
+-- Speech to text
+--hl.bind(moda .. "Space", dexec({"hex", "dictation", "toggle"}), { description = "Start speech-to-text" })
 
 hl.bind(mod .. "Backslash", dexec({ "thunar" }), { description = "Open the file manager" })
 hl.bind(mods .. "Backslash", dexec({ "mousepad" }), { description = "Open the GUI text editor" })

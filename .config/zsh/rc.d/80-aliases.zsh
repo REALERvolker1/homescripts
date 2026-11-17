@@ -56,8 +56,8 @@ alias cdrp='cd -P '
 alias cp='cp -r'
 
 mkcd() {
-    mkdir "$@"
-    cd "$@"
+    mkdir -p -- "$@" || return
+    cd -- "$@"
 }
 
 # I am not really sure that all my scripts are root-safe,
@@ -123,8 +123,6 @@ alias download='=curl -sfLO '
 alias ytmp3="=yt-dlp --extract-audio --audio-format mp3 "
 alias ytmp4="=yt-dlp -f bestvideo+bestaudio --sponsorblock-remove sponsor --progress --remux-video mp4 "
 alias ytmp='=yt-dlp -f bestvideo+bestaudio --sponsorblock-remove sponsor --progress --concurrent-fragments 4 --no-playlist'
-
-alias nmapa="=nmap -Av 192.168.0.'*'"
 
 expand_aliases[uncrlf]='sed -i '\''s/\r\n$/\n/g'\'
 alias uncrlf=:
