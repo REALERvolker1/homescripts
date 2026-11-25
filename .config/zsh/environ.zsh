@@ -4,6 +4,11 @@
 # use zsh emulation, don't do any weirdness with arrays and whatnot
 emulate -LR zsh
 
+# Added this for the modern-web-guidance agent skill from Google.
+# Other stuff probably respects it too, idc I just think opt-in is better than opt-out.
+export DISABLE_TELEMETRY=1
+export DO_NOT_TRACK=1 # Certain NPM packages
+
 # add /bin to path just in case
 PATH="${PATH:+$PATH:}/usr/bin"
 
@@ -44,13 +49,13 @@ if ((${+VIRTUAL_ENV})) {
 
 # Make damn sure I have a hostname
 : ${HOSTNAME::=${HOST:=${HOSTNAME:=$(
-    if [[ -r /etc/hostname ]] {
+    if [[ -r /etc/hostname ]]; then
         </etc/hostname
-    } elif (($+commands[hostname])) {
+    elif (($+commands[hostname])); then
         \hostname
-    } elif (($+commands[hostnamectl])) {
+    elif (($+commands[hostnamectl])); then
         \hostnamectl hostname
-    }
+	fi
 )}}}
 
 export HOST{,NAME}
@@ -62,10 +67,10 @@ export HOST{,NAME}
 
 # Set up XDG variables
 for i j in \
-    XDG_CONFIG_HOME ${XDG_CONFIG_HOME:-$HOME/.config} \
-    XDG_DATA_HOME ${XDG_DATA_HOME:-$HOME/.local/share} \
-    XDG_CACHE_HOME ${XDG_CACHE_HOME:-$HOME/.cache} \
-    XDG_STATE_HOME ${XDG_STATE_HOME:-$HOME/.local/state}
+    XDG_CONFIG_HOME ${XDG_CONFIG_HOME:-~/.config} \
+    XDG_DATA_HOME ${XDG_DATA_HOME:-~/.local/share} \
+    XDG_CACHE_HOME ${XDG_CACHE_HOME:-~/.cache} \
+    XDG_STATE_HOME ${XDG_STATE_HOME:-~/.local/state}
     [[ -d $j ]] && export $i=$j
 
 # runtimedirstat=$(=stat --format='%a' $XDG_RUNTIME_DIR)
@@ -75,7 +80,7 @@ for i j in \
 #         "https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html"
 # }
 # These variables depend on XDG_RUNTIME_DIR
-if [[ -d ${XDG_RUNTIME_DIR-} ]] {
+if [[ -d ${XDG_RUNTIME_DIR-} ]]; then
     export XDG_RUNTIME_DIR
     export GNOME_KEYRING_CONTROL="${GNOME_KEYRING_CONTROL:-$XDG_RUNTIME_DIR/keyring}"
 	if [[ -S ${XDG_RUNTIME_DIR-}/gcr/ssh ]]; then
@@ -87,9 +92,9 @@ if [[ -d ${XDG_RUNTIME_DIR-} ]] {
 	fi
 
     __dircolor_cache="$XDG_RUNTIME_DIR/dircolors.cache"
-} else {
+else
     __dircolor_cache=/dev/null
-}
+fi
 
 # I might not have dircolors installed in the environment. Better to be safe than sorry lmao
 __dircolors_default="rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:\
@@ -212,7 +217,6 @@ export MOST_INITFILE="$XDG_CONFIG_HOME/mostrc"
 export KDEHOME="$XDG_CONFIG_HOME/kdehome"
 export KERAS_HOME="${XDG_STATE_HOME}/keras"
 export MINETEST_USER_PATH="$XDG_DATA_HOME/minetest"
-export TERMINFO="$XDG_DATA_HOME/terminfo"
 #export DISCORD_USER_DATA_DIR="$XDG_DATA_HOME"  # Probably not needed
 
 # export PICO_SDK_PATH="$HOME/src/pico-sdk"
@@ -221,12 +225,13 @@ export TERMINFO="$XDG_DATA_HOME/terminfo"
 export SCCACHE_IGNORE_SERVER_IO_ERROR=1
 
 # ollama (It's a piece of shit that still puts stuff in ~/.ollama)
-export OLLAMA_HOME="$XDG_DATA_HOME/ollama"
-export OLLAMA_MODELS="$OLLAMA_HOME/models"
+# I moved all this to a wrapper script
+# export OLLAMA_HOME="$XDG_DATA_HOME/ollama"
+# export OLLAMA_MODELS="$OLLAMA_HOME/models"
 # export OLLAMA_HOST='0.0.0.0:11434'
-export OLLAMA_ORIGIN='*'
-export OLLAMA_FLASH_ATTENTION=1
-export OLLAMA_MMAP=1
+# export OLLAMA_ORIGIN='*'
+# export OLLAMA_FLASH_ATTENTION=1
+# export OLLAMA_MMAP=1
 
 # Claude Code
 export ANTHROPIC_BASE_URL="http://${${OLLAMA_HOST:-localhost:11434}#http://}"
@@ -266,7 +271,7 @@ export DOTNET_CLI_HOME="$XDG_DATA_HOME/dotnet"
 export VULKAN_SDK='/usr/include/vulkan'
 
 # perl, this doesn't really do much at all
-export PERL_CPANM_HOME="$XDG_DATA_HOME/cpanm"
+# export PERL_CPANM_HOME="$XDG_DATA_HOME/cpanm"
 
 # rust
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
@@ -287,9 +292,9 @@ export PYTHON_EGG_CACHE="$XDG_CACHE_HOME/python-eggs"
 export WORKON_HOME="$XDG_DATA_HOME/virtualenvs"
 
 # R-lang
-export R_HOME_USER="$XDG_CONFIG_HOME/R"
-export R_PROFILE_USER="$R_HOME_USER/profile"
-export R_HISTFILE="$R_HOME_USER/history"
+# export R_HOME_USER="$XDG_CONFIG_HOME/R"
+# export R_PROFILE_USER="$R_HOME_USER/profile"
+# export R_HISTFILE="$R_HOME_USER/history"
 
 # nodejs
 export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
@@ -312,60 +317,80 @@ elif [[ -S /tmp/.ydotool_socket ]]; then
     export YDOTOOL_SOCKET='/tmp/.ydotool_socket'
 fi
 
-# TODO: Rewrite it in rust
+# Get rid of duplicates in a colon-separated PATH-like variable
+# Not all inputs strictly have to be paths, this function just has useful path stuff.
+#
+# USAGE: __pathmunge $((options)) "$COLON_SEPARATED_VAR" addition1 'addition2:addition3'...; export COLON_SEPARATED_VAR="$REPLY"
+# This function mutates $REPLY, considering it a scalar.
+#
+# `options` includes all character options you want, for example,
+# `$((0x1 | 0x2))` derefs symlinks and only keeps paths that exist.
+# For clarity, it is recommended you compose options as bitor exprs until you're
+# done testing (which then you should just use decimal constants instead of hex).
+#
+# options:
+#	0x1 - `realpath` input symlinks
+#	0x2 - only add paths that exist
+#	0x4 - first-unique entries: if the current entry already exists in the list, skip it. No reordering
+#	0x8 - last-unique entries: If the current entry already exists in the list, remove its instances, then append it to the back.
+#	0x4 | 0x8 (0xC) - same effect as 0x8 because those flags are mutually exclusive and I already implemented a 0x8/0xC path
 __pathmunge() {
-    local -aU __path=(${dir_pref_before:A} ${${(s.:.)INIT_PATH}:A})
-    local -aU __zshpath
-    local hpath
-    for i in ${__path:|dir_pref_after} ${dir_pref_after:A}
-        [[ -d $i ]] && __zshpath+=($i)
-    hpath="${(j.:.)__zshpath}"
-    [[ -z ${essentials-} || ":${hpath-}:" == *":$essentials:"* ]] || hpath="${hpath}:${essentials}"
-    print "$hpath"
+	emulate -LR zsh
+	# Short variable names are 5% faster than long ones
+	# Caching these bitwise checks makes the function slightly slower
+	local -ir fg=$1
+	shift 1
+
+	local -a swp=()
+	# local i # reuse global i
+
+	# Loop specialization for 0x8 case is 5% faster
+	if ((fg & 8)); then
+		local -i p
+		local -A poslut=()
+		# ${@:#} discards blank args, ${(@s/:/)i} implicitly trims out blanks
+		for i in ${@:#}; for i in ${(@s/:/)i}; do
+			((fg & 2)) && { [[ -d $i ]] || continue; }
+			((fg & 1)) && i=$i:A
+
+			p=$poslut[$i]
+			((p)) && swp[p]=
+			swp+=($i)
+			poslut[$i]=${#swp}
+		done
+
+		# Get rid of empties
+		REPLY=${(j/:/)${swp:#}}
+	else
+		((fg & 4)) && typeset -U swp
+		for i in ${@:#}; for i in ${(@s/:/)i}; do
+			((fg & 2)) && { [[ -d $i ]] || continue; }
+			((fg & 1)) && i=$i:A
+			swp+=($i)
+		done
+		REPLY=${(j/:/)swp}
+	fi
 }
 
 # unfuck cuda for jan AI to use my GPU properly
-export LD_LIBRARY_PATH="$(
-    dir_pref_before=(/opt/cuda/targets/x86_64-linux/lib)
-    dir_pref_after=()
-    INIT_PATH="$LD_LIBRARY_PATH"
-    __pathmunge
-)"
-export PATH="$(
-    dir_pref_before=(
-        {$HOME/{,.local},$VLK_NIX_HOME,$CARGO_HOME,$GOPATH,$BUN_INSTALL,$PYTHONUSERBASE}/bin
-        $PNPM_HOME/bin $XDG_DATA_HOME/npm/bin
-        {"$XDG_DATA_HOME",/var/lib}/flatpak/exports/bin
-    '/opt/xc16-stuff'
-    )
-    dir_pref_after=(
-        /usr/local/bin /opt/cuda/bin /usr/bin
-    )
-    essentials='/usr/bin'
-    INIT_PATH="${PATH-}"
-    __pathmunge
-)"
-export XDG_DATA_DIRS="$(
-    dir_pref_before=(
-        "$XDG_DATA_HOME"
-        "$VLK_NIX_HOME/share"
-        {"$XDG_DATA_HOME",/var/lib}/flatpak/exports/share
-    )
-    dir_pref_after=(
-        /usr{/local,}/share
-    )
-    essentials=/usr/share
-    INIT_PATH="${XDG_DATA_DIRS-}"
-    __pathmunge
-)"
-export TERMINFO_DIRS="$(
-	dir_pref_before=(
-		"$TERMINFO"
-		/usr/{local/,}share/terminfo
-	)
-	INIT_PATH="${TERMINFO_DIRS-}"
-	__pathmunge
-)"
+__pathmunge 7 '/opt/cuda/targets/x86_64-linux/lib' "${LD_LIBRARY_PATH-}"
+export LD_LIBRARY_PATH="$REPLY"
+
+__pathmunge 7 \
+	{~/{,.local},${VLK_NIX_HOME-},$CARGO_HOME,$GOPATH,$BUN_INSTALL,$PYTHONUSERBASE}/bin \
+	$PNPM_HOME/bin $XDG_DATA_HOME/npm/bin \
+	'/opt/xc16-stuff' /opt/cuda/bin \
+	"${PATH-}"
+__pathmunge 9 "$REPLY" /usr/local/bin /usr/bin {"$XDG_DATA_HOME",/var/lib}/flatpak/exports/bin /nas/xdgbin
+export PATH="$REPLY"
+
+__pathmunge 7 "${VLK_NIX_HOME-}/share" "$XDG_DATA_HOME" "${XDG_DATA_DIRS-}"
+__pathmunge 11 "$REPLY" /usr{/local,}/share
+__pathmunge 8 "$REPLY" {"$XDG_DATA_HOME",/var/lib}/flatpak/exports/share /nas/xdgdata
+export XDG_DATA_DIRS="$REPLY"
+
+__pathmunge 7 ~/.terminfo /usr{/local,}/share/terminfo "${TERMINFO_DIRS-}"
+export TERMINFO_DIRS="$REPLY"
 
 unset -f __pathmunge
 unset ICON_TYPE i j

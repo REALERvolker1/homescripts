@@ -2,8 +2,7 @@
 Description=Ollama server
 
 [Service]
-Environment=OLLAMA_CONTEXT_LENGTH=256000
-ExecStart=/usr/bin/ollama serve
+ExecStart=%h/bin/ollama serve
 Restart=on-failure
 RestartSec=3s
 

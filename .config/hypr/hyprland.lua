@@ -27,7 +27,6 @@ hl.config({
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
 		font_family = "Sans",
-		layers_hog_keyboard_focus = true,
 		mouse_move_enables_dpms = true,
 		-- 0: nope. 1: take over, 2: unfullscreen
 		on_focus_under_fullscreen = 2,
@@ -36,6 +35,9 @@ hl.config({
 		-- swallow_regex = "",
 		-- swallow_exception_regex = "",
 		middle_click_paste = true,
+	},
+	layers = {
+		layers_hog_keyboard_focus = true,
 	},
 	dwindle = {
 		preserve_split = true,

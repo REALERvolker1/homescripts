@@ -1,8 +1,8 @@
 [package]
+authors = ["vlk"]
+edition = "2021"
 name = "power-cli"
 version = "0.1.0"
-edition = "2021"
-authors = ["vlk"]
 
 [profile.release]
 lto = true
@@ -10,7 +10,11 @@ lto = true
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-futures-util = { version = "0.3.30", default-features = false, features = ["async-await", "async-await-macro", "std"] }
-serde = { version = "1.0.192", features = ["derive"] }
-tokio = { version = "1.35.1", default-features = false, features = ["tokio-macros", "macros", "rt"] }
-zbus = { version = "3.15.*", default-features = false, features = ["tokio"] }
+# futures-util = { default-features = false, features = ["async-await", "async-await-macro", "std"], version = "0.3.34" }
+# serde = { features = ["derive"], version = "1.0.229" }
+# tokio = { default-features = false, features = ["macros", "rt", "tokio-macros"], version = "1.54.1" }
+# zbus = { default-features = false, features = ["serde_bytes", "tokio"], version = "6.3" }
+futures-util = { default-features = false, features = ["async-await", "async-await-macro", "std"], version = "0.3.30" }
+serde = { features = ["derive"], version = "1.0.192" }
+tokio = { default-features = false, features = ["macros", "rt", "tokio-macros"], version = "1.35.1" }
+zbus = { default-features = false, features = ["tokio"], version = "3.15.*" }

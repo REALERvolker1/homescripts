@@ -24,6 +24,22 @@ opt.relativenumber = true
 opt.numberwidth = 2
 opt.showbreak = "↪ "
 
+---@param _minwid integer
+---@param _clicks integer
+---@param button string
+function _G.OpenDiagnosticFromSign(_minwid, _clicks, button)
+	local mouse = vim.fn.getmousepos()
+	if button ~= "l" or mouse.winid == 0 or mouse.line == 0 then
+		return
+	end
+
+	vim.api.nvim_win_call(mouse.winid, function()
+		vim.diagnostic.open_float({ scope = "line", pos = mouse.line - 1, relative = "mouse", focus = false })
+	end)
+end
+
+opt.statuscolumn = "%C%@v:lua.OpenDiagnosticFromSign@%s%T%=%l "
+
 -- opt.mouse = null
 opt.listchars = "trail:·,nbsp:◇,tab:→ ,extends:▸,precedes:◂"
 opt.list = true
