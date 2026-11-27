@@ -1,14 +1,14 @@
 [global]
 monitor = 0
 # mouse || keyboard || none
-follow = none
+follow = mouse
 
 width = (250, 350)
-height = 300
+height = (0, 300)
 #height = (10, 300)
 
 origin = top-right
-offset = 10x50
+offset = (10, 50)
 scale = 1
 
 notification_limit = 8
