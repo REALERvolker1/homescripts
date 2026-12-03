@@ -58,7 +58,7 @@ if ((${+VIRTUAL_ENV})) {
 	fi
 )}}}
 
-export HOST{,NAME}
+typeset +x HOST{,NAME}
 
 # DO YOU EVEN KNOW WHO I AM?!? >:(
 [[ -n ${USER:=$(=whoami)} ]] && export USER
@@ -131,35 +131,36 @@ export LS_COLORS="${LS_COLORS:-$__dircolors_default}"
 
 unset __dircolor_cache __dircolors_default
 
-if [[ ${EDITOR-} != nvim ]] {
-    if (($+commands[nvim])) {
+if [[ ${EDITOR-} != nvim ]]; then
+    if (($+commands[nvim])); then
         export EDITOR=nvim
         export MANPAGER='nvim +Man\!'
-    } else {
-        for EDITOR in vim hx micro vi nano ''
+    else
+        for EDITOR in vim hx micro vi nano ''; do
             (($+commands[$EDITOR])) && break
+        done
 
         # I don't want my EDITOR command to just be an empty string, that breaks other programs
         ((${#EDITOR})) || unset EDITOR
-    }
-}
+    fi
+fi
 ((${+EDITOR})) && export VISUAL="$EDITOR"
 export PAGER=less
 
-if (($+commands[batpipe])) {
+if (($+commands[batpipe])); then
     # I have bat-extras installed
     export LESSOPEN="|${commands[batpipe]} %s"
     unset LESSCLOSE
     export LESS="${LESS-} -R"
     export BATPIPE=color
-} else {
+else
     export LESS="${LESS-} -r"
 
     if (($+commands[lesspipe.sh])) {
         # Fedora's default LESSOPEN
         export LESSOPEN="|${commands[lesspipe.sh]} %s"
     }
-}
+fi
 
 # Both of these scripts are in ~/bin
 export TERMINAL='vlk-sensible-terminal 1'
@@ -206,9 +207,9 @@ export GTK_USE_PORTAL=1
 # random xdg shit
 export WINEPREFIX="$XDG_DATA_HOME/wine"
 export DVDCSS_CACHE="$XDG_CACHE_HOME/dvdcss"
-export CUDA_CACHE_PATH="$XDG_CACHE_HOME/nv"
+# export CUDA_CACHE_PATH="$XDG_CACHE_HOME/nv" # Doesn't work
 export RXVT_SOCKET="${XDG_RUNTIME_DIR:-$XDG_CACHE_HOME}/urxvtd"
-export W3M_DIR="$XDG_STATE_HOME/w3m"
+# export W3M_DIR="$XDG_STATE_HOME/w3m" # I don't use w3m anyways
 export MACHINE_STORAGE_PATH="$XDG_DATA_HOME/docker-machine"
 export INPUTRC="$XDG_CONFIG_HOME/readline/inputrc"
 export FCEUX_HOME="$XDG_CONFIG_HOME/fceux"

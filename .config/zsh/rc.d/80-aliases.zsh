@@ -222,7 +222,16 @@ alias cbr='RUSTFLAGS="-C target-cpu=native" cargo build --release'
 # For distro/cross-compilation
 alias cbrr='cargo build --release'
 
-alias t3c='t3 project add .'
+# alias t3c='t3 project add .'
+t3c() {
+    local add_dir="${1:-.}"
+    if [[ ! -d $add_dir ]]; then
+        print -ru2 "t3c couldn't add dir: $add_dir"
+        return 1
+    fi
+
+    t3 project add $add_dir
+}
 
 cbc() {
     local -a cargs=(-Wall -fuse-ld=mold -march=native -mtune=native)
@@ -385,4 +394,33 @@ pi() {
 	fi
 
     command pi "$@"
+}
+
+ztcp_ping_thing() {
+    # emulate -LR zsh
+    # set -eEuo pipefail
+    zmodload zsh/net/tcp || return
+
+    local -i timeout=${1:-10}
+    local addr="${2:-1.1.1.1}"
+    local -i port=${3:-443}
+    local REPLY=''
+    local exit_key
+
+    print -ru2 "Repeatedly connecting to \`$addr\`, port $port every $timeout seconds, press any key to exit"
+
+    # timeout=$((timeout * 100)) # zselect wants this scaled
+
+    local -i i=0
+    {
+        while ! read -t 10 -k 1 -s exit_key; do
+            let i++
+            ztcp "$addr" $port && ztcp -c "$REPLY" && print -n "$i "
+        done
+    } always {
+        if [[ -t $REPLY ]]; then
+            ztcp -c $REPLY || :
+        fi
+        print
+    }
 }
